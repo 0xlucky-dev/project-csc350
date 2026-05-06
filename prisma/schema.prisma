@@ -1,0 +1,116 @@
+// prisma/schema.prisma
+// โครงสร้าง database ทั้งหมดของโปรเจค game-rental
+// ไผ่ ดูแลไฟล์นี้ — พิมพ์ model แต่ละตารางเอง
+//
+// วิธีใช้:
+//   npx prisma migrate dev --name init   ← สร้าง database ครั้งแรก
+//   npx prisma studio                    ← เปิด UI ดูข้อมูลใน browser
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ตาราง Account — เก็บข้อมูลไอดี PlayStation แต่ละตัว
+// มีราคาและสถานะแยกกัน 3 ประเภท: PS5 ไอดีตัวเอง / PS5 ไอดีร้าน / PS4
+model Account {
+  id             Int      @id @default(autoincrement())
+  account_number String   @unique // เลขไอดี เช่น "1", "2", "3"
+
+  // ราคาเช่า 30 วัน (null = ไม่มีราคาประเภทนี้)
+  price_ps5_own  Float?
+  price_ps5_shop Float?
+  price_ps4      Float?
+
+  // สถานะการเช่าแยกตามประเภท
+  status_ps5_own  String   @default("available") // "available" หรือ "rented"
+  status_ps5_shop String   @default("available")
+  status_ps4      String   @default("available")
+
+  // วันหมดอายุการเช่า (null = ว่างอยู่)
+  rented_until_ps5_own  DateTime?
+  rented_until_ps5_shop DateTime?
+  rented_until_ps4      DateTime?
+
+  notes      String?  // หมายเหตุเพิ่มเติม
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // ความสัมพันธ์กับตาราง AccountGame (1 account มีได้หลาย game)
+  games AccountGame[]
+}
+
+// ตาราง Game — เก็บข้อมูลเกมทั้งหมดในระบบ
+model Game {
+  id              Int     @id @default(autoincrement())
+  title           String  @unique // ชื่อเกม ห้ามซ้ำ
+  title_en        String? // ชื่อภาษาอังกฤษ (optional)
+  image_url       String? // URL รูปภาพหน้าปก
+  thumbnail_url   String? // URL รูปขนาดเล็ก
+  playstation_url String? // URL หน้า PS Store
+  genre           String? // แนวเกม เช่น "Action", "RPG"
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // ความสัมพันธ์กับตาราง AccountGame
+  accounts AccountGame[]
+}
+
+// ตาราง AccountGame — junction table เชื่อม Account กับ Game
+// เพราะ 1 account มีได้หลาย game และ 1 game อยู่ได้หลาย account
+model AccountGame {
+  id         Int      @id @default(autoincrement())
+  account_id Int
+  game_id    Int
+  added_at   DateTime @default(now())
+
+  // foreign key เชื่อมกับตาราง Account และ Game
+  account Account @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  game    Game    @relation(fields: [game_id], references: [id], onDelete: Cascade)
+
+  // ห้ามมีคู่ account_id + game_id ซ้ำกัน
+  @@unique([account_id, game_id])
+}
+
+// ตาราง RentalPrice — ราคาเช่ามาตรฐานแต่ละประเภท (ตั้งค่าได้ใน admin)
+model RentalPrice {
+  id           Int     @id @default(autoincrement())
+  rental_type  String  @unique // "ps5_own", "ps5_shop", "ps4"
+  price        Float
+  duration_days Int    @default(30)
+  description  String?
+  is_active    Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+// ตาราง AdminUser — ข้อมูล admin สำหรับ login
+model AdminUser {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  password_hash String   // เก็บ hash ของ password (ไม่เก็บ plain text)
+  role          String   @default("user") // "user" หรือ "super_admin"
+  is_active     Boolean  @default(true)
+  last_login    DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+// ตาราง Setting — ค่า config ต่างๆ ของระบบ เช่น URL Line, Facebook
+model Setting {
+  id            Int    @id @default(autoincrement())
+  setting_key   String @unique // ชื่อ key เช่น "line_url", "facebook_url"
+  setting_value String? // ค่า (null = ยังไม่ได้ตั้ง)
+  description   String? // คำอธิบาย
+  data_type     String  @default("string") // "string", "number", "boolean", "json"
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
