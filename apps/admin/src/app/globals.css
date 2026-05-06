@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0e27;
+  --secondary-bg: #1a1f3a;
+  --accent-blue: #00d4ff;
+  --text-primary: #ffffff;
+  --text-secondary: #a0aec0;
+  --card-bg: #151a30;
+  --border: #2d3748;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+input[type="time"]::-webkit-datetime-edit-ampm-field { display: none; }
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }

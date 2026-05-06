@@ -2,31 +2,18 @@
   "name": "game-rental",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
-  },
-  "dependencies": {
-    "@prisma/client": "^5.14.0",
-    "bcryptjs": "^2.4.3",
-    "jose": "^5.3.0",
-    "next": "14.2.3",
-    "react": "^18",
-    "react-dom": "^18",
-    "zod": "^3.23.8"
+    "dev": "concurrently \"npm run dev --workspace=apps/customer\" \"npm run dev --workspace=apps/admin\"",
+    "build": "npm run build --workspace=apps/customer && npm run build --workspace=apps/admin",
+    "prisma:migrate": "npm run prisma:migrate --workspace=packages/shared",
+    "prisma:studio": "npm run prisma:studio --workspace=packages/shared"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "autoprefixer": "^10.0.1",
-    "postcss": "^8",
-    "prisma": "^5.14.0",
-    "tailwindcss": "^3.4.1",
+    "concurrently": "^8.2.2",
     "typescript": "^5"
   }
 }
