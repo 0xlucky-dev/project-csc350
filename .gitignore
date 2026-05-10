@@ -17,3 +17,6 @@ packages/shared/prisma/migrations
 
 # turbo cache
 .turbo
+
+# csc350 reference project — ไม่ต้อง push
+csc350/
