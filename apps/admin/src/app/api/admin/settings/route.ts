@@ -1,16 +1,21 @@
-// src/app/api/admin/settings/route.ts
 // GET /api/admin/settings — ดึง settings ทั้งหมด
-// บอล ดูแลไฟล์นี้
 
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import { prisma } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
 
 export async function GET() {
   try {
-    const settings = await prisma.setting.findMany({ orderBy: { id: 'asc' } })
-    return NextResponse.json({ success: true, data: settings })
+    const rows = await prisma.setting.findMany({ orderBy: { id: 'asc' } })
+    const data = rows.map((r) => ({
+      id: r.id,
+      setting_key: r.settingKey,
+      setting_value: r.settingValue,
+      description: r.description,
+      data_type: r.dataType,
+    }))
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/settings]', error)
     return NextResponse.json(

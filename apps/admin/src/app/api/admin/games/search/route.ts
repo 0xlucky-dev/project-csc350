@@ -1,17 +1,13 @@
-// src/app/api/admin/games/search/route.ts
-// GET /api/admin/games/search?q=xxx — ค้นหาเกม (autocomplete)
-// บอล ดูแลไฟล์นี้
+// GET /api/admin/games/search?q=xxx — autocomplete ค้นหาเกม
 
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import { prisma } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const q = searchParams.get('q') ?? ''
+  const q = new URL(request.url).searchParams.get('q') ?? ''
 
-  // ต้องพิมพ์อย่างน้อย 2 ตัวอักษร
   if (q.length < 2) {
     return NextResponse.json({ success: true, data: [] })
   }
@@ -19,19 +15,24 @@ export async function GET(request: NextRequest) {
   try {
     const games = await prisma.game.findMany({
       where: {
-        title: { contains: q }
+        OR: [
+          { title: { contains: q } },
+          { titleEn: { contains: q } },
+        ],
       },
-      select: {
-        id: true,
-        title: true,
-        image_url: true,
-        genre: true,
-      },
+      select: { id: true, title: true, imageUrl: true, genre: true },
       take: 20,
-      orderBy: { title: 'asc' }
+      orderBy: { title: 'asc' },
     })
 
-    return NextResponse.json({ success: true, data: games })
+    const data = games.map((g) => ({
+      id: g.id,
+      title: g.title,
+      image_url: g.imageUrl,
+      genre: g.genre,
+    }))
+
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/games/search]', error)
     return NextResponse.json(

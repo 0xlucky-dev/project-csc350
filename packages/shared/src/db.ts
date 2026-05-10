@@ -1,10 +1,17 @@
 // packages/shared/src/db.ts
-// PrismaClient singleton ใช้ร่วมกันทั้ง 2 apps
+// prisma singleton — ป้องกัน hot-reload สร้าง connection ใหม่ทุกครั้ง
 
 import { PrismaClient } from '@prisma/client'
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined }
-const prisma = globalForPrisma.prisma ?? new PrismaClient()
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+declare global {
+  // eslint-disable-next-line no-var
+  var __prisma: PrismaClient | undefined
+}
 
-export default prisma
+const prisma = globalThis.__prisma ?? new PrismaClient()
+
+if (process.env.NODE_ENV !== 'production') {
+  globalThis.__prisma = prisma
+}
+
+export { prisma }

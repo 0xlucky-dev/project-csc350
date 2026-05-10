@@ -1,18 +1,24 @@
-// src/app/api/admin/games/route.ts
-// GET /api/admin/games — ดึงเกมทั้งหมด
-// POST /api/admin/games — เพิ่มเกมใหม่
-// บอล ดูแลไฟล์นี้
+// GET /api/admin/games — list ทั้งหมด
+// POST /api/admin/games — สร้างใหม่
 
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import { gameSchema } from '@/validators'
+import { prisma, gameSchema } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
 
 export async function GET() {
   try {
     const games = await prisma.game.findMany({ orderBy: { id: 'asc' } })
-    return NextResponse.json({ success: true, data: games })
+    const data = games.map((g) => ({
+      id: g.id,
+      title: g.title,
+      title_en: g.titleEn,
+      image_url: g.imageUrl,
+      thumbnail_url: g.thumbnailUrl,
+      playstation_url: g.playstationUrl,
+      genre: g.genre,
+    }))
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/games]', error)
     return NextResponse.json(
@@ -24,9 +30,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   let body: unknown
-  try {
-    body = await request.json()
-  } catch {
+  try { body = await request.json() } catch {
     return NextResponse.json(
       { success: false, error: { code: 'INVALID_JSON', message: 'Request body ไม่ถูกต้อง' } },
       { status: 400 }
@@ -41,25 +45,30 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const { title, title_en, image_url, thumbnail_url, playstation_url, genre } = parsed.data
+
   try {
-    const game = await prisma.game.create({
-      data: {
-        title: parsed.data.title.trim(),
-        title_en: parsed.data.title_en ?? null,
-        image_url: parsed.data.image_url ?? null,
-        thumbnail_url: parsed.data.thumbnail_url ?? null,
-        playstation_url: parsed.data.playstation_url ?? null,
-        genre: parsed.data.genre ?? null,
-      }
-    })
-    return NextResponse.json({ success: true, data: { id: game.id } }, { status: 201 })
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    // เช็ค duplicate ก่อน
+    const existing = await prisma.game.findFirst({ where: { title } })
+    if (existing) {
       return NextResponse.json(
-        { success: false, error: { code: 'DUPLICATE', message: 'เกมนี้มีอยู่ในระบบแล้ว', fields: { title: ['เกมนี้มีอยู่ในระบบแล้ว'] } } },
+        { success: false, error: { code: 'DUPLICATE', message: 'เกมนี้มีอยู่ในระบบแล้ว' } },
         { status: 409 }
       )
     }
+
+    const game = await prisma.game.create({
+      data: {
+        title,
+        titleEn: title_en ?? null,
+        imageUrl: image_url ?? null,
+        thumbnailUrl: thumbnail_url ?? null,
+        playstationUrl: playstation_url ?? null,
+        genre: genre ?? null,
+      },
+    })
+    return NextResponse.json({ success: true, data: { id: game.id } }, { status: 201 })
+  } catch (error) {
     console.error('[POST /api/admin/games]', error)
     return NextResponse.json(
       { success: false, error: { code: 'DB_ERROR', message: 'ระบบขัดข้องชั่วคราว' } },

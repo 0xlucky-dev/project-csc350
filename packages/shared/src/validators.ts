@@ -1,17 +1,20 @@
 // packages/shared/src/validators.ts
-// Zod schemas ใช้ร่วมกันทั้ง customer และ admin
+// zod schemas สำหรับ validate ก่อนบันทึก db
 
 import { z } from 'zod'
 
+// POST /api/admin/auth/login
 export const loginSchema = z.object({
-  username: z.string().min(1, 'กรุณากรอก username'),
-  password: z.string().min(1, 'กรุณากรอก password'),
+  username: z.string().min(4, 'กรุณากรอก username'),
+  password: z.string().min(8, 'กรุณากรอก password'),
 })
 
-export const accountSchema = z.object({
+// POST /api/admin/accounts
+export const accountCreateSchema = z.object({
   account_number: z.string().min(1).max(50),
+  account_name: z.string().max(100).optional(),
   notes: z.string().optional(),
-  game_ids: z.array(z.number()).optional(),
+  game_ids: z.array(z.number()).optional(),          // [1, 2, 3]
   price_ps5_own: z.number().nullable().optional(),
   price_ps5_shop: z.number().nullable().optional(),
   price_ps4: z.number().nullable().optional(),
@@ -23,8 +26,10 @@ export const accountSchema = z.object({
   rented_until_ps4: z.string().nullable().optional(),
 })
 
-export const accountUpdateSchema = accountSchema.omit({ account_number: true })
+// PUT /api/admin/accounts/[id] — เหมือน create แต่ไม่มี account_number
+export const accountUpdateSchema = accountCreateSchema.omit({ account_number: true })
 
+// POST /api/admin/games
 export const gameSchema = z.object({
   title: z.string().min(1, 'กรุณากรอกชื่อเกม'),
   title_en: z.string().optional(),
@@ -34,9 +39,25 @@ export const gameSchema = z.object({
   genre: z.string().optional(),
 })
 
+// PUT /api/admin/prices/[id]
 export const priceUpdateSchema = z.object({
-  price: z.number().positive(),
+  price: z.number().positive('ราคาต้องมากกว่า 0'),
   duration_days: z.number().int().positive(),
   description: z.string().optional(),
   is_active: z.boolean(),
 })
+
+// PUT /api/admin/settings/line_url
+export const lineUrlSchema = z.string().refine(
+  (val) => !val || val.startsWith('https://line.me/'),
+  { message: 'LINE URL ต้องขึ้นต้นด้วย https://line.me/' }
+)
+
+// PUT /api/admin/settings/facebook_url
+export const facebookUrlSchema = z.string().refine(
+  (val) =>
+    !val ||
+    val.startsWith('https://facebook.com/') ||
+    val.startsWith('https://www.facebook.com/'),
+  { message: 'Facebook URL ต้องขึ้นต้นด้วย https://facebook.com/' }
+)

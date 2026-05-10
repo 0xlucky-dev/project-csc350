@@ -1,16 +1,2 @@
-import type { Metadata } from 'next'
-import './globals.css'
-
-export const metadata: Metadata = {
-  title: 'Game Rental — Admin',
-}
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="th">
-      <body className="min-h-screen bg-background text-text-primary">
-        {children}
-      </body>
-    </html>
-  )
-}
+// apps/admin/src/app/layout.tsx
+// Root layout สำหรับ admin app

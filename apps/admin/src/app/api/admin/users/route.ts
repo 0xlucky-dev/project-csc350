@@ -1,19 +1,34 @@
-// src/app/api/admin/users/route.ts
-// GET /api/admin/users — ดึงรายการ admin users
-// POST /api/admin/users — สร้าง admin user ใหม่
-// บอล ดูแลไฟล์นี้
+// GET /api/admin/users — list users (super_admin เท่านั้น)
+// POST /api/admin/users — สร้าง user ใหม่ (super_admin เท่านั้น)
 
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import prisma from '@/lib/prisma'
+import { prisma } from '@game-rental/shared'
+import { verifyToken } from '@/lib/jwt'
 
 export const runtime = 'nodejs'
 
-export async function GET() {
+// เช็คว่าเป็น super_admin ไหม
+async function requireSuperAdmin(request: NextRequest) {
+  const token = request.cookies.get('admin_token')?.value ?? ''
+  const payload = await verifyToken(token)
+  if (!payload || payload.role !== 'super_admin') return null
+  return payload
+}
+
+export async function GET(request: NextRequest) {
+  const payload = await requireSuperAdmin(request)
+  if (!payload) {
+    return NextResponse.json(
+      { success: false, error: { code: 'FORBIDDEN', message: 'ไม่มีสิทธิ์' } },
+      { status: 403 }
+    )
+  }
+
   try {
     const users = await prisma.adminUser.findMany({
-      select: { id: true, username: true, role: true, created_at: true },
-      orderBy: { id: 'asc' }
+      select: { id: true, username: true, role: true, createdAt: true, lastLogin: true },
+      orderBy: { id: 'asc' },
     })
     return NextResponse.json({ success: true, data: users })
   } catch (error) {
@@ -26,10 +41,16 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const payload = await requireSuperAdmin(request)
+  if (!payload) {
+    return NextResponse.json(
+      { success: false, error: { code: 'FORBIDDEN', message: 'ไม่มีสิทธิ์' } },
+      { status: 403 }
+    )
+  }
+
   let body: any
-  try {
-    body = await request.json()
-  } catch {
+  try { body = await request.json() } catch {
     return NextResponse.json(
       { success: false, error: { code: 'INVALID_JSON', message: 'Request body ไม่ถูกต้อง' } },
       { status: 400 }
@@ -45,11 +66,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const password_hash = await bcrypt.hash(password, 10)
+    const hash = await bcrypt.hash(password, 10)
     const user = await prisma.adminUser.create({
-      data: { username, password_hash, role: role ?? 'user' }
+      data: { username, passwordHash: hash, role: role ?? 'user' },
     })
-    return NextResponse.json({ success: true, data: { id: user.id } }, { status: 201 })
+    return NextResponse.json(
+      { success: true, data: { id: user.id, username: user.username, role: user.role } },
+      { status: 201 }
+    )
   } catch (error: any) {
     if (error?.code === 'P2002') {
       return NextResponse.json(

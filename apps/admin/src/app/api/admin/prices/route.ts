@@ -1,18 +1,20 @@
-// src/app/api/admin/prices/route.ts
-// GET /api/admin/prices — ดึงราคาเช่าทั้งหมด (admin)
-// บอล ดูแลไฟล์นี้
+// GET /api/admin/prices — ดึงราคาทั้งหมด (รวม inactive)
 
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import { prisma } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
 
 export async function GET() {
   try {
-    const prices = await prisma.rentalPrice.findMany({ orderBy: { id: 'asc' } })
-    const data = prices.map(p => ({
-      ...p,
-      is_active: p.is_active,
+    const rows = await prisma.rentalPrice.findMany({ orderBy: { id: 'asc' } })
+    const data = rows.map((r) => ({
+      id: r.id,
+      rental_type: r.rentalType,
+      price: r.price,
+      duration_days: r.durationDays,
+      description: r.description,
+      is_active: r.isActive,
     }))
     return NextResponse.json({ success: true, data })
   } catch (error) {

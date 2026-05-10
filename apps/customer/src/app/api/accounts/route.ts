@@ -1,51 +1,50 @@
-// src/app/api/accounts/route.ts
-// GET /api/accounts — ดึงรายการไอดีทั้งหมดพร้อมเกม (สำหรับหน้าลูกค้า)
-// บอล ดูแลไฟล์นี้
+
+// ดึง accounts ทั้งหมดพร้อม games สำหรับหน้าลูกค้า
 
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import type { ApiSuccess, ApiError, Account } from '@/types'
+import { prisma } from '@game-rental/shared'
+import type { ApiSuccess, ApiError, Account } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
-export const revalidate = 0
+export const revalidate = 0  // ไม่ cache
 
+// GET /api/accounts
 export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiError>> {
   try {
-    // ดึง accounts พร้อม games ที่เชื่อมอยู่
-    const accounts = await prisma.account.findMany({
+    const rows = await prisma.account.findMany({
       include: {
         games: {
-          include: {
-            game: true
-          }
-        }
+          include: { game: true },  // AccountGame → Game
+          orderBy: { addedAt: 'asc' },
+        },
       },
-      orderBy: { id: 'asc' }
+      orderBy: { id: 'asc' },
     })
 
-    // แปลงรูปแบบให้ตรงกับ type Account
-    const data: Account[] = accounts.map(acc => ({
+    // แปลง Prisma result → Account type ที่ frontend ใช้
+    const data: Account[] = rows.map((acc) => ({
       id: acc.id,
-      account_number: acc.account_number,
+      account_number: acc.accountNumber,
+      account_name: acc.accountName,
       notes: acc.notes,
-      price_ps5_own: acc.price_ps5_own,
-      price_ps5_shop: acc.price_ps5_shop,
-      price_ps4: acc.price_ps4,
-      status_ps5_own: acc.status_ps5_own as 'available' | 'rented',
-      status_ps5_shop: acc.status_ps5_shop as 'available' | 'rented',
-      status_ps4: acc.status_ps4 as 'available' | 'rented',
-      rented_until_ps5_own: acc.rented_until_ps5_own?.toISOString() ?? null,
-      rented_until_ps5_shop: acc.rented_until_ps5_shop?.toISOString() ?? null,
-      rented_until_ps4: acc.rented_until_ps4?.toISOString() ?? null,
-      games: acc.games.map(ag => ({
+      price_ps5_own: acc.pricePs5Own,
+      price_ps5_shop: acc.pricePs5Shop,
+      price_ps4: acc.pricePs4,
+      status_ps5_own: acc.statusPs5Own as 'available' | 'rented',
+      status_ps5_shop: acc.statusPs5Shop as 'available' | 'rented',
+      status_ps4: acc.statusPs4 as 'available' | 'rented',
+      rented_until_ps5_own: acc.rentedUntilPs5Own?.toISOString() ?? null,
+      rented_until_ps5_shop: acc.rentedUntilPs5Shop?.toISOString() ?? null,
+      rented_until_ps4: acc.rentedUntilPs4?.toISOString() ?? null,
+      games: acc.games.map((ag) => ({
         id: ag.game.id,
         title: ag.game.title,
-        title_en: ag.game.title_en,
-        image_url: ag.game.image_url,
-        thumbnail_url: ag.game.thumbnail_url,
-        playstation_url: ag.game.playstation_url,
+        title_en: ag.game.titleEn,
+        image_url: ag.game.imageUrl,
+        thumbnail_url: ag.game.thumbnailUrl,
+        playstation_url: ag.game.playstationUrl,
         genre: ag.game.genre,
-      }))
+      })),
     }))
 
     return NextResponse.json({ success: true, data })
@@ -57,3 +56,4 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
     )
   }
 }
+

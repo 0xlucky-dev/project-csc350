@@ -1,5 +1,6 @@
-// redirect หน้าแรกไป /login
+// redirect root → /dashboard
 import { redirect } from 'next/navigation'
+
 export default function RootPage() {
-  redirect('/login')
+  redirect('/dashboard')
 }

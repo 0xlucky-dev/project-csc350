@@ -1,6 +1,10 @@
 // packages/shared/prisma/schema.prisma
-// โครงสร้าง database ทั้งหมด — ไผ่ ดูแลไฟล์นี้
-// ใช้ร่วมกันทั้ง customer และ admin app
+// โครงสร้าง database ทั้งหมด
+// ไผ่ ดูแลไฟล์นี้ — เขียน model แต่ละตารางตาม TEACH_PHAI.md
+//
+// วิธีใช้:
+//   npx prisma migrate dev --name init   ← สร้าง database ครั้งแรก
+//   npx prisma studio                    ← เปิด UI ดูข้อมูล
 
 generator client {
   provider = "prisma-client-js"
@@ -11,81 +15,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ไอดี PlayStation แต่ละตัว
-model Account {
-  id             Int      @id @default(autoincrement())
-  account_number String   @unique
-  price_ps5_own  Float?
-  price_ps5_shop Float?
-  price_ps4      Float?
-  status_ps5_own  String   @default("available")
-  status_ps5_shop String   @default("available")
-  status_ps4      String   @default("available")
-  rented_until_ps5_own  DateTime?
-  rented_until_ps5_shop DateTime?
-  rented_until_ps4      DateTime?
-  notes      String?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  games AccountGame[]
-}
-
-// เกมทั้งหมดในระบบ
-model Game {
-  id            Int     @id @default(autoincrement())
-  title         String  @unique
-  title_en      String?
-  image_url     String?
-  thumbnail_url String?
-  playstation_url String?
-  genre         String?
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
-  accounts AccountGame[]
-}
-
-// junction table เชื่อม Account กับ Game (many-to-many)
-model AccountGame {
-  id         Int      @id @default(autoincrement())
-  account_id Int
-  game_id    Int
-  added_at   DateTime @default(now())
-  account Account @relation(fields: [account_id], references: [id], onDelete: Cascade)
-  game    Game    @relation(fields: [game_id], references: [id], onDelete: Cascade)
-  @@unique([account_id, game_id])
-}
-
-// ราคาเช่ามาตรฐาน
-model RentalPrice {
-  id           Int     @id @default(autoincrement())
-  rental_type  String  @unique
-  price        Float
-  duration_days Int    @default(30)
-  description  String?
-  is_active    Boolean @default(true)
-  created_at   DateTime @default(now())
-  updated_at   DateTime @updatedAt
-}
-
-// admin users
-model AdminUser {
-  id            Int      @id @default(autoincrement())
-  username      String   @unique
-  password_hash String
-  role          String   @default("user")
-  is_active     Boolean  @default(true)
-  last_login    DateTime?
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
-}
-
-// ค่า config เช่น URL Line, Facebook
-model Setting {
-  id            Int    @id @default(autoincrement())
-  setting_key   String @unique
-  setting_value String?
-  description   String?
-  data_type     String @default("string")
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
-}
+// TODO ไผ่: เขียน model ทั้ง 6 ตารางตาม TEACH_PHAI.md Step 1
+// 1. Account
+// 2. Game
+// 3. AccountGame (junction table)
+// 4. RentalPrice
+// 5. AdminUser
+// 6. Setting

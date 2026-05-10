@@ -1,19 +1,22 @@
 {
   "name": "game-rental",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently \"npm run dev --workspace=apps/customer\" \"npm run dev --workspace=apps/admin\"",
-    "build": "npm run build --workspace=apps/customer && npm run build --workspace=apps/admin",
-    "prisma:migrate": "npm run prisma:migrate --workspace=packages/shared",
-    "prisma:studio": "npm run prisma:studio --workspace=packages/shared"
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2",
-    "typescript": "^5"
-  }
+    "turbo": "^2.0.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "npm@10.0.0"
 }

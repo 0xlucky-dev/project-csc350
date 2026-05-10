@@ -1,25 +1,25 @@
-// src/app/api/settings/contact/route.ts
-// GET /api/settings/contact — ดึง URL ติดต่อ (Line, Facebook)
-// บอล ดูแลไฟล์นี้
+// ดึง URL ติดต่อร้าน (line, facebook)
 
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import type { ApiSuccess, ApiError, ContactSettings } from '@/types'
+import { prisma } from '@game-rental/shared'
+import type { ApiSuccess, ApiError, ContactSettings } from '@game-rental/shared'
 
 export const runtime = 'nodejs'
 
+// GET /api/settings/contact
 export async function GET(): Promise<NextResponse<ApiSuccess<ContactSettings> | ApiError>> {
   try {
-    const settings = await prisma.setting.findMany({
+    const rows = await prisma.setting.findMany({
       where: {
-        setting_key: { in: ['contact_url', 'line_url', 'facebook_url'] }
-      }
+        settingKey: { in: ['contact_url', 'line_url', 'facebook_url'] },
+      },
     })
 
+    // แปลง array → object เพื่อ lookup ง่าย
     const map: Record<string, string | null> = {}
-    settings.forEach(s => {
-      map[s.setting_key] = s.setting_value
-    })
+    for (const row of rows) {
+      map[row.settingKey] = row.settingValue
+    }
 
     const data: ContactSettings = {
       contact_url: map['contact_url'] ?? null,

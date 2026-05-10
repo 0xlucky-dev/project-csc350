@@ -1,15 +1,10 @@
-// src/middleware.ts
-// ตรวจสอบ JWT ก่อนเข้าหน้า dashboard และ API admin
-// บอล ดูแลไฟล์นี้
-//
-// ถ้าไม่มี token หรือ token ผิด:
-//   - หน้าเว็บ → redirect ไป /login
-//   - API → return 401 JSON
+
+// ดัก request ก่อนเข้า dashboard และ api admin — เช็ค jwt
 
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyToken } from '@/lib/auth'
+import { verifyToken } from '@/lib/jwt'
 
-// กำหนดว่า middleware นี้ทำงานกับ path ไหนบ้าง
+// บอก Next.js ว่า middleware นี้ทำงานกับ path ไหนบ้าง
 export const config = {
   matcher: ['/dashboard/:path*', '/api/admin/:path*'],
 }
@@ -17,20 +12,20 @@ export const config = {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // ยกเว้น login endpoint — ไม่ต้องตรวจ token
-  if (pathname === '/api/admin/auth') {
+  // login endpoint ไม่ต้องเช็ค token
+  if (pathname === '/api/admin/auth/login') {
     return NextResponse.next()
   }
 
-  // ดึง token จาก cookie หรือ Authorization header
-  const cookieToken = request.cookies.get('admin_token')?.value ?? null
+  // ดึง token จาก Authorization header ก่อน ถ้าไม่มีค่อยดูใน cookie
   const authHeader = request.headers.get('authorization') ?? ''
   const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
+  const cookieToken = request.cookies.get('admin_token')?.value ?? null
   const token = bearerToken ?? cookieToken
 
   const isApiRoute = pathname.startsWith('/api/')
 
-  // ถ้าไม่มี token
+  // ไม่มี token เลย
   if (!token) {
     return isApiRoute
       ? NextResponse.json(
@@ -40,7 +35,7 @@ export async function middleware(request: NextRequest) {
       : NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // ตรวจสอบ token
+  // มี token แต่ verify ไม่ผ่าน (ผิด หรือหมดอายุ)
   const payload = await verifyToken(token)
   if (!payload) {
     return isApiRoute
