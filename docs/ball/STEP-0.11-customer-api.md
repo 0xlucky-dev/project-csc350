@@ -77,6 +77,8 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
       id: acc.id,
       account_number: acc.accountNumber,
       account_name: acc.accountName,
+      status: acc.status as 'available' | 'rented',  // legacy field
+      rented_until: acc.rentedUntil?.toISOString().split('T')[0] ?? null,  // legacy field
       notes: acc.notes,
       price_ps5_own: acc.pricePs5Own,
       price_ps5_shop: acc.pricePs5Shop,

@@ -41,7 +41,7 @@ import { SignJWT, jwtVerify } from 'jose'
 export interface AdminJWTPayload {
   sub: number        // user id
   username: string
-  role: 'user' | 'super_admin'
+  role: 'admin' | 'super_admin'
   iat: number        // เวลาสร้าง (unix)
   exp: number        // หมดอายุ (unix)
 }
@@ -65,7 +65,7 @@ export interface AdminJWTPayload {
 // secret key สำหรับเซ็น token — ดึงจาก .env
 // อย่าลืมเปลี่ยนตอน production
 const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'game-rental-secret-change-in-production'
+  process.env.JWT_SECRET ?? 'ninja-shop-secret-change-in-production'
 )
 ```
 
@@ -108,7 +108,7 @@ export async function signToken(
 
 `86400` — 60 วินาที × 60 นาที × 24 ชั่วโมง = 86400 วินาที
 
-`{ ...payload, iat, exp }` — spread operator รวม object เข้าด้วยกัน เช่น `{ sub: 1, username: 'admin', role: 'user', iat: 1234, exp: 5678 }`
+`{ ...payload, iat, exp }` — spread operator รวม object เข้าด้วยกัน เช่น `{ sub: '1', username: 'admin', role: 'user', iat: 1234, exp: 5678 }`
 
 ---
 
@@ -150,7 +150,7 @@ import { SignJWT, jwtVerify } from 'jose'
 export interface AdminJWTPayload {
   sub: number        // user id
   username: string
-  role: 'user' | 'super_admin'
+  role: 'admin' | 'super_admin'
   iat: number        // เวลาสร้าง (unix)
   exp: number        // หมดอายุ (unix)
 }
@@ -158,7 +158,7 @@ export interface AdminJWTPayload {
 // secret key สำหรับเซ็น token — ดึงจาก .env
 // อย่าลืมเปลี่ยนตอน production
 const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'game-rental-secret-change-in-production'
+  process.env.JWT_SECRET ?? 'ninja-shop-secret-change-in-production'
 )
 
 // เอาไว้ sign token ตอน login สำเร็จ

@@ -37,7 +37,7 @@ packages/shared/src/types.ts
 ```ts
 export type AccountStatus = 'available' | 'rented'
 export type RentalType = 'ps5_own' | 'ps5_shop' | 'ps4'
-export type AdminRole = 'user' | 'super_admin'
+export type AdminRole = 'admin' | 'super_admin'
 export type SettingDataType = 'string' | 'number' | 'boolean' | 'json'
 ```
 
@@ -47,7 +47,7 @@ export type SettingDataType = 'string' | 'number' | 'boolean' | 'json'
 
 `RentalType` — ประเภทการเช่ามี 3 แบบ: PS5 ส่วนตัว (`ps5_own`), PS5 ร้าน (`ps5_shop`), PS4 (`ps4`)
 
-`AdminRole` — admin มี 2 ระดับ: `user` (ทั่วไป) และ `super_admin` (มีสิทธิ์ลบ user อื่นได้)
+`AdminRole` — admin มี 2 ระดับ: `admin` (ทั่วไป) และ `super_admin` (มีสิทธิ์ลบ user อื่นได้)
 
 `SettingDataType` — ตาราง settings ใน database เก็บค่าเป็น string ทั้งหมด แต่ field นี้บอกว่าค่าจริงๆ เป็น type อะไร
 
@@ -62,6 +62,8 @@ export interface Account {
   id: number
   account_number: string
   account_name: string | null
+  status: AccountStatus
+  rented_until: string | null
   notes: string | null
   price_ps5_own: number | null
   price_ps5_shop: number | null
@@ -83,6 +85,10 @@ export interface Account {
 `account_number: string` — หมายเลขไอดี เช่น `"PS5-001"` เป็น string เพราะอาจมีตัวอักษร
 
 `account_name: string | null` — ชื่อเล่นของไอดี อาจไม่มีก็ได้ เลยเป็น `null` ได้
+
+`status: AccountStatus` — legacy field เก็บไว้เพื่อ backward compatibility
+
+`rented_until: string | null` — legacy field เก็บวันหมดสัญญาเช่า ISO string
 
 `notes: string | null` — หมายเหตุเพิ่มเติม เช่น "ไอดีนี้มีปัญหา" อาจไม่มีก็ได้
 
@@ -250,7 +256,7 @@ export type AccountStatus = 'available' | 'rented'
 export type RentalType = 'ps5_own' | 'ps5_shop' | 'ps4'
 
 // AdminRole — ระดับสิทธิ์ของ admin มีได้แค่ 2 ค่า
-export type AdminRole = 'user' | 'super_admin'
+export type AdminRole = 'admin' | 'super_admin'
 
 // SettingDataType — บอกว่าค่าใน settings table จริงๆ เป็น type อะไร
 export type SettingDataType = 'string' | 'number' | 'boolean' | 'json'
@@ -261,6 +267,8 @@ export interface Account {
   id: number                           // primary key ใน database
   account_number: string               // หมายเลขไอดี เช่น "PS5-001"
   account_name: string | null          // ชื่อเล่น อาจไม่มีก็ได้
+  status: AccountStatus                // legacy field เก็บไว้เพื่อ backward compatibility
+  rented_until: string | null          // legacy field วันหมดสัญญาเช่า ISO string
   notes: string | null                 // หมายเหตุ เช่น "ไอดีนี้มีปัญหา" อาจไม่มีก็ได้
   price_ps5_own: number | null         // ราคาเช่า PS5 ส่วนตัว (null = ไม่รองรับ)
   price_ps5_shop: number | null        // ราคาเช่า PS5 ร้าน (null = ไม่รองรับ)

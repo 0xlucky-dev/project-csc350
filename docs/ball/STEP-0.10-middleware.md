@@ -186,21 +186,6 @@ npx tsc --noEmit
 
 ---
 
-## หมายเหตุ — `sub` ใน jwt.ts
-
-ใน step 0.9 เราเปลี่ยน `sub` จาก `number` เป็น `string` เพราะ `jose` กำหนดตาม JWT standard ดังนั้นตอนที่ login route สร้าง token (step ถัดไป) ต้องแปลง user id เป็น string ก่อน:
-
-```ts
-// ตอน signToken ต้องส่ง sub เป็น string
-await signToken({
-  sub: String(user.id),  // แปลง number → string
-  username: user.username,
-  role: user.role,
-})
-```
-
----
-
 ## เมื่อทำเสร็จแล้ว
 
 บอก Kiro ว่า "step 0.10 เสร็จแล้ว" จะได้รับ docs step ถัดไป → **Step 0.11 — Customer API routes**

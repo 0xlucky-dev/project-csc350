@@ -1,4 +1,4 @@
-/ Step 0.13 — สร้าง page.tsx โครงเปล่าทุกหน้า
+# Step 0.13 — สร้าง page.tsx โครงเปล่าทุกหน้า
 
 **ทำโดย:** บอล  
 **เวลาประมาณ:** 15 นาที
@@ -44,9 +44,9 @@ export default function HomePage() {
 ต้องสร้างโฟลเดอร์ `detail/[game_id]/` ก่อน แล้วสร้างไฟล์ `page.tsx` ข้างใน
 
 ```tsx
-// หน้ารายละเอียดไอดี — ตัสจะมาเติม UI
-export default function DetailPage({ params }: { params: { game_id: string } }) {
-  return <div>รายละเอียด {params.game_id} (TODO)</div>
+// หน้ารายละเอียดไอดี — ตัสจะมาเติม UI (step 1A.17)
+export default function AccountDetailPage({ params }: { params: { game_id: string } }) {
+  return <div>รายละเอียดไอดี {params.game_id} (TODO)</div>
 }
 ```
 

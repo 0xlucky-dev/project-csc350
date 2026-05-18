@@ -9,7 +9,10 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "turbo lint"
+    "lint": "turbo lint",
+    "db:studio": "set DATABASE_URL=file:C:\\Users\\Lucky\\Desktop\\350\\packages\\shared\\prisma\\data.db && cd packages/shared && npx prisma studio",
+    "db:generate": "cd packages/shared && npx prisma generate",
+    "db:push": "cd packages/shared && npx prisma db push"
   },
   "devDependencies": {
     "turbo": "^2.0.0",
@@ -18,5 +21,8 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "packageManager": "npm@10.0.0"
+  "packageManager": "npm@10.0.0",
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
 }

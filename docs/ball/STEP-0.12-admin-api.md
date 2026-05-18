@@ -89,9 +89,9 @@ export async function POST(request: NextRequest) {
   if (!ok) return INVALID
 
   const token = await signToken({
-    sub: String(user.id),  // sub ต้องเป็น string ตาม JWT standard
+    sub: user.id,
     username: user.username,
-    role: user.role as 'user' | 'super_admin',
+    role: user.role as 'admin' | 'super_admin',
   })
 
   // อัพเดท lastLogin แบบ fire-and-forget ไม่ fail ถ้า error
@@ -146,7 +146,6 @@ export async function GET() {
         genre: ag.game.genre,
       })),
     }))
-
     return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/accounts]', error)
@@ -692,7 +691,14 @@ export async function PUT(
       const r = lineUrlSchema.safeParse(value)
       if (!r.success) {
         return NextResponse.json(
-          { success: false, error: { code: 'VALIDATION_ERROR', message: r.error.errors[0]?.message } },
+          {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: r.error.errors[0]?.message ?? 'LINE URL ไม่ถูกต้อง',
+              fields: { value: [r.error.errors[0]?.message ?? 'LINE URL ไม่ถูกต้อง'] },
+            },
+          },
           { status: 400 }
         )
       }
@@ -701,7 +707,14 @@ export async function PUT(
       const r = facebookUrlSchema.safeParse(value)
       if (!r.success) {
         return NextResponse.json(
-          { success: false, error: { code: 'VALIDATION_ERROR', message: r.error.errors[0]?.message } },
+          {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: r.error.errors[0]?.message ?? 'Facebook URL ไม่ถูกต้อง',
+              fields: { value: [r.error.errors[0]?.message ?? 'Facebook URL ไม่ถูกต้อง'] },
+            },
+          },
           { status: 400 }
         )
       }
@@ -766,10 +779,17 @@ export async function GET(request: NextRequest) {
 
   try {
     const users = await prisma.adminUser.findMany({
-      select: { id: true, username: true, role: true, createdAt: true, lastLogin: true },
+      select: { id: true, username: true, role: true, createdAt: true },
       orderBy: { id: 'asc' },
     })
-    return NextResponse.json({ success: true, data: users })
+    // map camelCase → snake_case ให้ตรงกับที่ Users page expect
+    const data = users.map((u) => ({
+      id: u.id,
+      username: u.username,
+      role: u.role,
+      created_at: u.createdAt.toISOString(),
+    }))
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/users]', error)
     return NextResponse.json(

@@ -11,14 +11,14 @@
 สร้าง PrismaClient singleton — ตัวเชื่อมต่อ database ที่ทั้งโปรเจคใช้ร่วมกัน
 
 **PrismaClient คืออะไร?**  
-คือ object ที่ใช้คุยกับ database เช่น `prisma.account.findMany()` หรือ `prisma.game.create()` แทนการเขียน SQL string เหมือนใน csc350
+คือ object ที่ใช้คุยกับ database เช่น `prisma.account.findMany()` หรือ `prisma.game.create()` แทนการเขียน SQL string
 
 **ทำไมต้องเป็น Singleton?**  
 ถ้าสร้าง `new PrismaClient()` ทุกครั้งที่มี request เข้ามา จะเปิด connection ใหม่ทุกครั้ง ทำให้ database หมด connection ได้ Singleton แก้ปัญหานี้โดยสร้างครั้งเดียวแล้วใช้ซ้ำตลอด
 
-**ต่างจาก csc350 ยังไง?**  
-- csc350 ใช้ `mysql2` + เขียน SQL string เอง เช่น `pool.query('SELECT * FROM accounts')`
-- โปรเจคนี้ใช้ `Prisma` + เขียนเป็น TypeScript เช่น `prisma.account.findMany()`
+**โปรเจคนี้ใช้ Prisma + SQLite:**  
+- มี pre-seeded `data.db` พร้อมใช้งาน (admin user + game data)
+- ไม่ต้อง setup database เอง แค่ copy โปรเจคมาก็ใช้ได้เลย
 
 ---
 

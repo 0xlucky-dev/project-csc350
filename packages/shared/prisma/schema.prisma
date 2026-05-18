@@ -1,10 +1,5 @@
 // packages/shared/prisma/schema.prisma
-// โครงสร้าง database ทั้งหมด
-// ไผ่ ดูแลไฟล์นี้ — เขียน model แต่ละตารางตาม TEACH_PHAI.md
-//
-// วิธีใช้:
-//   npx prisma migrate dev --name init   ← สร้าง database ครั้งแรก
-//   npx prisma studio                    ← เปิด UI ดูข้อมูล
+// Prisma schema สำหรับ Game Rental Shop (SQLite)
 
 generator client {
   provider = "prisma-client-js"
@@ -15,10 +10,100 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// TODO ไผ่: เขียน model ทั้ง 6 ตารางตาม TEACH_PHAI.md Step 1
-// 1. Account
-// 2. Game
-// 3. AccountGame (junction table)
-// 4. RentalPrice
-// 5. AdminUser
-// 6. Setting
+model Account {
+  id                   Int            @id @default(autoincrement())
+  accountNumber        String         @unique @map("account_number")
+  accountName          String?        @map("account_name")
+  email                String?
+  password             String?
+  notes                String?
+  // PS5 Own
+  statusPs5Own         String         @default("available") @map("status_ps5_own")
+  pricePs5Own          Float?         @map("price_ps5_own")
+  rentedUntilPs5Own    DateTime?      @map("rented_until_ps5_own")
+  // PS5 Shop
+  statusPs5Shop        String         @default("available") @map("status_ps5_shop")
+  pricePs5Shop         Float?         @map("price_ps5_shop")
+  rentedUntilPs5Shop   DateTime?      @map("rented_until_ps5_shop")
+  // PS4
+  statusPs4            String         @default("available") @map("status_ps4")
+  pricePs4             Float?         @map("price_ps4")
+  rentedUntilPs4       DateTime?      @map("rented_until_ps4")
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+  
+  accountGames         AccountGame[]
+
+  @@map("accounts")
+}
+
+model Game {
+  id              Int            @id @default(autoincrement())
+  title           String         @unique
+  titleEn         String?        @map("title_en")
+  imageUrl        String?        @map("image_url")
+  thumbnailUrl    String?        @map("thumbnail_url")
+  playstationUrl  String?        @map("playstation_url")
+  genre           String?
+  releaseDate     DateTime?      @map("release_date")
+  description     String?
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  
+  accountGames    AccountGame[]
+
+  @@map("games")
+}
+
+model AccountGame {
+  id         Int      @id @default(autoincrement())
+  accountId  Int      @map("account_id")
+  gameId     Int      @map("game_id")
+  addedAt    DateTime @default(now()) @map("added_at")
+  
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, gameId], name: "unique_account_game")
+  @@map("account_games")
+}
+
+model RentalPrice {
+  id           Int      @id @default(autoincrement())
+  rentalType   String   @unique @map("rental_type")
+  price        Float
+  durationDays Int      @default(30) @map("duration_days")
+  description  String?
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("rental_prices")
+}
+
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  email        String?
+  fullName     String?   @map("full_name")
+  role         String    @default("admin")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLogin    DateTime? @map("last_login")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("admin_users")
+}
+
+model Setting {
+  id           Int      @id @default(autoincrement())
+  settingKey   String   @unique @map("setting_key")
+  settingValue String?  @map("setting_value")
+  description  String?
+  dataType     String   @default("string") @map("data_type")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
