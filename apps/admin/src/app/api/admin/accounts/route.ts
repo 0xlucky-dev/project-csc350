@@ -9,7 +9,7 @@ export const runtime = 'nodejs'
 export async function GET() {
   try {
     const accounts = await prisma.account.findMany({
-      include: { games: { include: { game: true } } },
+      include: { accountGames: { include: { game: true } } },
       orderBy: { id: 'asc' },
     })
 
@@ -27,15 +27,14 @@ export async function GET() {
       rented_until_ps5_own: acc.rentedUntilPs5Own?.toISOString() ?? null,
       rented_until_ps5_shop: acc.rentedUntilPs5Shop?.toISOString() ?? null,
       rented_until_ps4: acc.rentedUntilPs4?.toISOString() ?? null,
-      game_count: acc.games.length,
-      games: acc.games.map((ag) => ({
+      game_count: acc.accountGames.length,
+      games: acc.accountGames.map((ag) => ({
         id: ag.game.id,
         title: ag.game.title,
         image_url: ag.game.imageUrl,
         genre: ag.game.genre,
       })),
     }))
-
     return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/accounts]', error)
@@ -83,7 +82,7 @@ export async function POST(request: NextRequest) {
         rentedUntilPs5Own: rented_until_ps5_own ? new Date(rented_until_ps5_own) : null,
         rentedUntilPs5Shop: rented_until_ps5_shop ? new Date(rented_until_ps5_shop) : null,
         rentedUntilPs4: rented_until_ps4 ? new Date(rented_until_ps4) : null,
-        games: game_ids?.length
+        accountGames: game_ids?.length
           ? { create: game_ids.map((gameId) => ({ gameId })) }
           : undefined,
       },

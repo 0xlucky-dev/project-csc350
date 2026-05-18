@@ -27,7 +27,14 @@ export async function PUT(
       const r = lineUrlSchema.safeParse(value)
       if (!r.success) {
         return NextResponse.json(
-          { success: false, error: { code: 'VALIDATION_ERROR', message: r.error.errors[0]?.message } },
+          {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: r.error.errors[0]?.message ?? 'LINE URL ไม่ถูกต้อง',
+              fields: { value: [r.error.errors[0]?.message ?? 'LINE URL ไม่ถูกต้อง'] },
+            },
+          },
           { status: 400 }
         )
       }
@@ -36,7 +43,14 @@ export async function PUT(
       const r = facebookUrlSchema.safeParse(value)
       if (!r.success) {
         return NextResponse.json(
-          { success: false, error: { code: 'VALIDATION_ERROR', message: r.error.errors[0]?.message } },
+          {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: r.error.errors[0]?.message ?? 'Facebook URL ไม่ถูกต้อง',
+              fields: { value: [r.error.errors[0]?.message ?? 'Facebook URL ไม่ถูกต้อง'] },
+            },
+          },
           { status: 400 }
         )
       }

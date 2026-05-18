@@ -1,3 +1,4 @@
+// POST /api/admin/auth/login
 // รับ username/password คืน JWT token
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -41,9 +42,9 @@ export async function POST(request: NextRequest) {
   if (!ok) return INVALID
 
   const token = await signToken({
-    sub: String(user.id),  // sub ต้องเป็น string ตาม JWT standard
+    sub: user.id,
     username: user.username,
-    role: user.role as 'user' | 'super_admin',
+    role: user.role as 'admin' | 'super_admin',
   })
 
   // อัพเดท lastLogin แบบ fire-and-forget ไม่ fail ถ้า error

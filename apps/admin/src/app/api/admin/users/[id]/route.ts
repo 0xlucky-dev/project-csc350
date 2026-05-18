@@ -22,7 +22,7 @@ export async function PUT(
   }
 
   const targetId = Number(params.id)
-  const isSelf = payload.sub === String(targetId)
+  const isSelf = payload.sub === targetId
   const isSuperAdmin = payload.role === 'super_admin'
 
   // user ธรรมดาแก้ได้แค่ตัวเอง
@@ -46,6 +46,12 @@ export async function PUT(
     data.passwordHash = await bcrypt.hash(body.password, 10)
   }
   if (body.role && isSuperAdmin) {
+    if (!['admin', 'super_admin'].includes(body.role)) {
+      return NextResponse.json(
+        { success: false, error: { code: 'VALIDATION_ERROR', message: 'role ต้องเป็น admin หรือ super_admin' } },
+        { status: 400 }
+      )
+    }
     data.role = body.role
   }
 
@@ -90,7 +96,7 @@ export async function DELETE(
   const targetId = Number(params.id)
 
   // ลบตัวเองไม่ได้
-  if (payload.sub === String(targetId)) {
+  if (payload.sub === targetId) {
     return NextResponse.json(
       { success: false, error: { code: 'FORBIDDEN', message: 'ไม่สามารถลบบัญชีตัวเองได้' } },
       { status: 400 }

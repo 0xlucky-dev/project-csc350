@@ -1,3 +1,4 @@
+// GET /api/prices
 // ดึงราคาเช่าที่ is_active = true
 
 import { NextResponse } from 'next/server'

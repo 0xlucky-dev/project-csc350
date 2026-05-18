@@ -56,7 +56,7 @@ export async function PUT(
         rentedUntilPs4: rented_until_ps4 ? new Date(rented_until_ps4) : null,
         // ถ้าส่ง game_ids มา ให้ลบเก่าแล้วใส่ใหม่
         ...(game_ids !== undefined && {
-          games: {
+          accountGames: {
             deleteMany: {},
             create: game_ids.map((gameId) => ({ gameId })),
           },

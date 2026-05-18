@@ -1,4 +1,4 @@
-
+// apps/admin/src/middleware.ts
 // ดัก request ก่อนเข้า dashboard และ api admin — เช็ค jwt
 
 import { NextRequest, NextResponse } from 'next/server'

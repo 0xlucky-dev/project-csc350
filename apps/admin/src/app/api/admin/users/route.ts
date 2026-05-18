@@ -27,10 +27,17 @@ export async function GET(request: NextRequest) {
 
   try {
     const users = await prisma.adminUser.findMany({
-      select: { id: true, username: true, role: true, createdAt: true, lastLogin: true },
+      select: { id: true, username: true, role: true, createdAt: true },
       orderBy: { id: 'asc' },
     })
-    return NextResponse.json({ success: true, data: users })
+    // map camelCase → snake_case ให้ตรงกับที่ Users page expect
+    const data = users.map((u) => ({
+      id: u.id,
+      username: u.username,
+      role: u.role,
+      created_at: u.createdAt.toISOString(),
+    }))
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('[GET /api/admin/users]', error)
     return NextResponse.json(
@@ -65,10 +72,17 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  if (role && !['admin', 'super_admin'].includes(role)) {
+    return NextResponse.json(
+      { success: false, error: { code: 'VALIDATION_ERROR', message: 'role ต้องเป็น admin หรือ super_admin' } },
+      { status: 400 }
+    )
+  }
+
   try {
     const hash = await bcrypt.hash(password, 10)
     const user = await prisma.adminUser.create({
-      data: { username, passwordHash: hash, role: role ?? 'user' },
+      data: { username, passwordHash: hash, role: role ?? 'admin' },
     })
     return NextResponse.json(
       { success: true, data: { id: user.id, username: user.username, role: user.role } },

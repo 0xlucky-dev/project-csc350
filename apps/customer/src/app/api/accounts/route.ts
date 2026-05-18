@@ -1,4 +1,4 @@
-
+// GET /api/accounts
 // ดึง accounts ทั้งหมดพร้อม games สำหรับหน้าลูกค้า
 
 import { NextResponse } from 'next/server'
@@ -13,7 +13,7 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
   try {
     const rows = await prisma.account.findMany({
       include: {
-        games: {
+        accountGames: {
           include: { game: true },  // AccountGame → Game
           orderBy: { addedAt: 'asc' },
         },
@@ -26,6 +26,8 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
       id: acc.id,
       account_number: acc.accountNumber,
       account_name: acc.accountName,
+      status: acc.status as 'available' | 'rented',  // legacy field
+      rented_until: acc.rentedUntil?.toISOString().split('T')[0] ?? null,  // legacy field
       notes: acc.notes,
       price_ps5_own: acc.pricePs5Own,
       price_ps5_shop: acc.pricePs5Shop,
@@ -36,7 +38,7 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
       rented_until_ps5_own: acc.rentedUntilPs5Own?.toISOString() ?? null,
       rented_until_ps5_shop: acc.rentedUntilPs5Shop?.toISOString() ?? null,
       rented_until_ps4: acc.rentedUntilPs4?.toISOString() ?? null,
-      games: acc.games.map((ag) => ({
+      games: acc.accountGames.map((ag) => ({
         id: ag.game.id,
         title: ag.game.title,
         title_en: ag.game.titleEn,
@@ -56,4 +58,3 @@ export async function GET(): Promise<NextResponse<ApiSuccess<Account[]> | ApiErr
     )
   }
 }
-

@@ -5,9 +5,9 @@ import { SignJWT, jwtVerify } from 'jose'
 
 // ข้อมูลที่อยู่ใน token
 export interface AdminJWTPayload {
-  sub: string        // user id (string ตาม JWT standard)
+  sub: number        // user id
   username: string
-  role: 'user' | 'super_admin'
+  role: 'admin' | 'super_admin'
   iat: number        // เวลาสร้าง (unix)
   exp: number        // หมดอายุ (unix)
 }
@@ -15,7 +15,7 @@ export interface AdminJWTPayload {
 // secret key สำหรับเซ็น token — ดึงจาก .env
 // อย่าลืมเปลี่ยนตอน production
 const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'game-rental-secret-change-in-production'
+  process.env.JWT_SECRET ?? 'ninja-shop-secret-change-in-production'
 )
 
 // เอาไว้ sign token ตอน login สำเร็จ

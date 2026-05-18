@@ -1,3 +1,4 @@
+// GET /api/settings/contact
 // ดึง URL ติดต่อร้าน (line, facebook)
 
 import { NextResponse } from 'next/server'
